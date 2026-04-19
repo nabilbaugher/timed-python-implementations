@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timing Progression</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08131c;
+      --bg-soft: #102536;
+      --ink: #ecf5ff;
+      --muted: #93a9bc;
+      --grid: rgba(236, 245, 255, 0.14);
+      --accent-1: #ffb84d;
+      --accent-2: #77c5ff;
+      --accent-3: #89f0c8;
+      --shadow: rgba(0, 0, 0, 0.28);
+      --panel: rgba(8, 19, 28, 0.6);
+      --line-width: 3;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Space Grotesk", sans-serif;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 184, 77, 0.13), transparent 26%),
+        radial-gradient(circle at 85% 12%, rgba(119, 197, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 68% 72%, rgba(137, 240, 200, 0.09), transparent 22%),
+        linear-gradient(180deg, #071019 0%, #0a1823 52%, #071019 100%);
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.3));
+    }
+
+    main {
+      width: min(1200px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding-bottom: 64px;
+    }
+
+    section {
+      position: relative;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 650ms ease, transform 650ms ease;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hero {
+      min-height: 100svh;
+      display: grid;
+      align-items: end;
+      padding: 28px 0 48px;
+    }
+
+    .hero-shell {
+      display: grid;
+      gap: 28px;
+      grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+      align-items: end;
+    }
+
+    .eyebrow,
+    .mini-label,
+    .legend-label,
+    .tooltip-label,
+    .axis-label,
+    .table-head,
+    .table-cell.is-dim,
+    .footer-note {
+      font-family: "IBM Plex Mono", monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow {
+      color: var(--accent-1);
+      font-size: 0.78rem;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(3.6rem, 9vw, 7.8rem);
+      line-height: 0.9;
+      letter-spacing: -0.05em;
+      margin: 0;
+      max-width: 8ch;
+      text-wrap: balance;
+    }
+
+    .hero-copy {
+      margin-top: 18px;
+      max-width: 34rem;
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .hero-side {
+      justify-self: end;
+      width: min(100%, 330px);
+      padding: 22px 0 0;
+      border-top: 1px solid rgba(236, 245, 255, 0.16);
+    }
+
+    .hero-stat {
+      display: grid;
+      gap: 6px;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(236, 245, 255, 0.1);
+    }
+
+    .hero-stat strong {
+      font-size: clamp(1.4rem, 3vw, 2.3rem);
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .hero-stat span {
+      color: var(--muted);
+    }
+
+    .section-header {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: clamp(2rem, 3vw, 3rem);
+      letter-spacing: -0.04em;
+    }
+
+    .section-header p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 42rem;
+      line-height: 1.7;
+    }
+
+    .chart-section {
+      padding: 12px 0 28px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      border: 1px solid rgba(236, 245, 255, 0.12);
+      background: linear-gradient(180deg, rgba(16, 37, 54, 0.55), rgba(8, 19, 28, 0.62));
+      box-shadow: 0 24px 60px var(--shadow);
+      overflow: hidden;
+    }
+
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px 0;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 22px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .legend-swatch {
+      width: 28px;
+      height: 10px;
+      border-radius: 999px;
+    }
+
+    .legend-swatch.is-cutoff {
+      width: 30px;
+      height: 0;
+      border-radius: 0;
+      border-top: 2px dashed rgba(255, 244, 214, 0.9);
+    }
+
+    .chart-stage {
+      position: relative;
+      padding: 12px 12px 0;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .series-line {
+      fill: none;
+      stroke-width: var(--line-width);
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.08));
+    }
+
+    .series-point {
+      stroke: var(--bg);
+      stroke-width: 2;
+      opacity: 0;
+      transform-origin: center;
+      animation: pointIn 450ms ease forwards;
+    }
+
+    .series-end-label {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      paint-order: stroke;
+      stroke: rgba(8, 19, 28, 0.96);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .axis-text,
+    .grid-text {
+      fill: rgba(236, 245, 255, 0.62);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .grid-line {
+      stroke: var(--grid);
+      stroke-width: 1;
+    }
+
+    .axis-line {
+      stroke: rgba(236, 245, 255, 0.22);
+      stroke-width: 1.2;
+    }
+
+    .cutoff-line {
+      stroke: rgba(255, 244, 214, 0.92);
+      stroke-width: 2;
+      stroke-dasharray: 9 8;
+    }
+
+    .cutoff-label {
+      fill: rgba(255, 244, 214, 0.96);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .crosshair {
+      stroke: rgba(255, 255, 255, 0.35);
+      stroke-width: 1.4;
+      stroke-dasharray: 5 7;
+      opacity: 0;
+    }
+
+    .tooltip {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      width: min(280px, calc(100% - 32px));
+      padding: 16px 18px;
+      background: rgba(5, 13, 20, 0.82);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(236, 245, 255, 0.14);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      pointer-events: none;
+    }
+
+    .tooltip.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tooltip-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    .tooltip-title strong {
+      font-size: 1.15rem;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      border-top: 1px solid rgba(236, 245, 255, 0.08);
+      color: var(--muted);
+    }
+
+    .tooltip-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tooltip-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .insight-section,
+    .table-section {
+      padding-top: 68px;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 28px;
+      align-items: start;
+    }
+
+    .insight-block {
+      padding-top: 18px;
+      border-top: 1px solid rgba(236, 245, 255, 0.14);
+    }
+
+    .mini-label {
+      color: var(--accent-1);
+      font-size: 0.72rem;
+    }
+
+    .insight-value {
+      margin-top: 10px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .insight-copy {
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .timing-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+    }
+
+    .timing-table tr {
+      border-top: 1px solid rgba(236, 245, 255, 0.1);
+    }
+
+    .timing-table td {
+      padding: 18px 0;
+      vertical-align: top;
+    }
+
+    .table-head {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .table-cell {
+      font-size: 1rem;
+    }
+
+    .problem-label {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .split-track {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .split-cell strong {
+      display: block;
+      font-size: 1.02rem;
+      font-weight: 500;
+    }
+
+    .split-cell span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      color: rgba(236, 245, 255, 0.52);
+      font-size: 0.74rem;
+    }
+
+    .empty {
+      padding: 28px 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    @keyframes pointIn {
+      from {
+        opacity: 0;
+        transform: scale(0.5);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        min-height: auto;
+        padding-top: 24px;
+      }
+
+      .hero-shell,
+      .insight-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-side {
+        justify-self: stretch;
+      }
+
+      .split-track {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .tooltip {
+        left: 16px;
+        right: 16px;
+        top: 16px;
+        width: auto;
+      }
+    }
+
+    @media (max-width: 620px) {
+      main {
+        width: min(1200px, calc(100vw - 20px));
+      }
+
+      .chart-toolbar {
+        padding-inline: 16px;
+      }
+
+      .chart-stage {
+        padding-inline: 4px;
+      }
+
+      .split-track {
+        grid-template-columns: 1fr;
+      }
+
+      .timing-table td {
+        display: block;
+        padding: 12px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="hero-shell reveal">
+        <div>
+          <div class="eyebrow">Interview Prep / Timed Implementations</div>
+          <h1>Sections got faster. Then steadier.</h1>
+          <p class="hero-copy">
+            This view reads directly from <code>timing.csv</code> and plots cumulative completion time by level.
+            The shape matters more than the headline number: Level 2 and Level 3 tightened from problem to problem,
+            while the first completed Level 4 landed without blowing up the earlier pace.
+          </p>
+        </div>
+        <aside class="hero-side" id="hero-stats"></aside>
+      </div>
+    </section>
+
+    <section class="chart-section reveal">
+      <div class="section-header">
+        <h2>Cumulative checkpoints</h2>
+        <p>
+          Each line is one problem attempt. Missing Level 4 entries simply mean the run ended before that checkpoint.
+          Hover the plot to compare the same level across problems.
+        </p>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-toolbar">
+          <div class="legend" id="legend"></div>
+          <div class="legend-label">Cumulative time by level</div>
+        </div>
+        <div class="chart-stage">
+          <svg class="chart-svg" id="chart" viewBox="0 0 1080 620" aria-labelledby="chart-title chart-desc" role="img">
+            <title id="chart-title">Timing progression chart</title>
+            <desc id="chart-desc">Cumulative completion time for each level across problems.</desc>
+          </svg>
+          <div class="tooltip" id="tooltip" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="insight-section reveal">
+      <div class="section-header">
+        <h2>What changed</h2>
+        <p>
+          The chart shows end-state timing. These readouts focus on the parts that actually moved: the strongest split improvement,
+          the current overall pace, and the first full four-level finish.
+        </p>
+      </div>
+      <div class="insight-grid" id="insights"></div>
+    </section>
+
+    <section class="table-section reveal">
+      <div class="section-header">
+        <h2>Problem by problem</h2>
+        <p>
+          Cumulative checkpoints are paired with split durations, so it is easy to see whether gains came from a faster opening,
+          cleaner mid-round adaptation, or a steadier close.
+        </p>
+      </div>
+      <div id="table-root"></div>
+      <div class="footer-note">If this page is opened directly from the filesystem and the CSV does not load, serve the folder with <code>python3 -m http.server</code> and open the page over <code>http://localhost</code>.</div>
+    </section>
+  </main>
+
+  <script>
+    const LEVELS = ["Level 1", "Level 2", "Level 3", "Level 4"];
+    const CUTOFF_MINUTES = 90;
+
+    function seriesColor(index) {
+      const startHue = 6;
+      const step = 34;
+      const hue = (startHue + index * step) % 360;
+      return `hsl(${hue} 86% 62%)`;
+    }
+
+    function parseCsv(text) {
+      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      const headers = lines[0].split(",").map((part) => part.trim());
+      return lines.slice(1).map((line) => {
+        const values = line.split(",");
+        return headers.reduce((row, header, index) => {
+          row[header] = (values[index] ?? "").trim();
+          return row;
+        }, {});
+      });
+    }
+
+    function timeToMinutes(value) {
+      if (!value) {
+        return null;
+      }
+
+      const match = /^(\d{2}):(\d{2})$/.exec(value);
+      if (!match) {
+        return null;
+      }
+
+      return Number(match[1]) * 60 + Number(match[2]);
+    }
+
+    function minutesToClock(totalMinutes) {
+      if (totalMinutes == null || Number.isNaN(totalMinutes)) {
+        return "—";
+      }
+
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+    }
+
+    function splitTimes(cumulative) {
+      return cumulative.map((value, index) => {
+        if (value == null) {
+          return null;
+        }
+        if (index === 0) {
+          return value;
+        }
+        const previous = cumulative[index - 1];
+        return previous == null ? null : value - previous;
+      });
+    }
+
+    function buildData(rows) {
+      return rows.map((row, index) => {
+        const cumulative = LEVELS.map((_, levelIndex) => timeToMinutes(row[`time_${levelIndex + 1}`]));
+        return {
+          label: `Problem ${row.problem_num}`,
+          problemNum: Number(row.problem_num),
+          cumulative,
+          splits: splitTimes(cumulative),
+          color: seriesColor(index),
+          finalMinutes: [...cumulative].reverse().find((value) => value != null) ?? null,
+        };
+      });
+    }
+
+    function renderHeroStats(series) {
+      const completedRuns = series.filter((item) => item.finalMinutes != null);
+      const latest = completedRuns[completedRuns.length - 1];
+      const totalMinutes = completedRuns.reduce((sum, item) => sum + item.finalMinutes, 0);
+      const completedCheckpoints = series.reduce(
+        (sum, item) => sum + item.cumulative.filter((value) => value != null).length,
+        0,
+      );
+
+      const stats = [
+        { label: "Problems logged", value: String(series.length) },
+        { label: "Completed checkpoints", value: String(completedCheckpoints) },
+        { label: "Latest full run", value: latest ? minutesToClock(latest.finalMinutes) : "—" },
+        { label: "Total logged time", value: minutesToClock(totalMinutes) },
+      ];
+
+      document.getElementById("hero-stats").innerHTML = stats.map((stat) => `
+        <div class="hero-stat">
+          <strong>${stat.value}</strong>
+          <span>${stat.label}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderLegend(series) {
+      const seriesItems = series.map((item) => `
+        <div class="legend-item">
+          <span class="legend-swatch" style="background:${item.color}"></span>
+          <span>${item.label}</span>
+        </div>
+      `).join("");
+
+      const cutoffItem = `
+        <div class="legend-item">
+          <span class="legend-swatch is-cutoff"></span>
+          <span>${CUTOFF_MINUTES} min cutoff</span>
+        </div>
+      `;
+
+      document.getElementById("legend").innerHTML = seriesItems + cutoffItem;
+    }
+
+    function renderChart(series) {
+      const svg = document.getElementById("chart");
+      const tooltip = document.getElementById("tooltip");
+      const width = 1080;
+      const height = 620;
+      const margin = { top: 48, right: 72, bottom: 104, left: 78 };
+      const innerWidth = width - margin.left - margin.right;
+      const innerHeight = height - margin.top - margin.bottom;
+      const maxMinutes = Math.max(
+        ...series.flatMap((item) => item.cumulative.filter((value) => value != null)),
+      );
+      const yMax = Math.max(120, Math.ceil(maxMinutes / 10) * 10);
+      const levelStep = innerWidth / (LEVELS.length - 1);
+      const yTicks = 5;
+      const grid = [];
+      const axisLabels = [];
+      const lineLabels = [];
+      const xPositions = LEVELS.map((_, index) => margin.left + levelStep * index);
+
+      function yScale(minutes) {
+        return margin.top + innerHeight - (minutes / yMax) * innerHeight;
+      }
+
+      for (let tick = 0; tick <= yTicks; tick += 1) {
+        const minutes = (yMax / yTicks) * tick;
+        const y = yScale(minutes);
+        grid.push(`<line class="grid-line" x1="${margin.left}" y1="${y}" x2="${width - margin.right}" y2="${y}"></line>`);
+        axisLabels.push(`<text class="grid-text" x="${margin.left - 14}" y="${y + 4}" text-anchor="end">${minutesToClock(Math.round(minutes))}</text>`);
+      }
+
+      LEVELS.forEach((label, index) => {
+        axisLabels.push(`<text class="axis-text" x="${xPositions[index]}" y="${height - 48}" text-anchor="middle">${label}</text>`);
+      });
+
+      const paths = [];
+      const points = [];
+      const overlays = [];
+
+      series.forEach((item, seriesIndex) => {
+        const pointList = item.cumulative
+          .map((minutes, index) => {
+            if (minutes == null) {
+              return null;
+            }
+
+            return {
+              x: xPositions[index],
+              y: yScale(minutes),
+              label: LEVELS[index],
+              value: minutes,
+            };
+          })
+          .filter(Boolean);
+
+        if (pointList.length === 0) {
+          return;
+        }
+
+        const pathData = pointList.map((point, pointIndex) => {
+          const command = pointIndex === 0 ? "M" : "L";
+          return `${command}${point.x},${point.y}`;
+        }).join(" ");
+
+        paths.push(`<path class="series-line" data-series="${seriesIndex}" d="${pathData}" stroke="${item.color}"></path>`);
+
+        pointList.forEach((point, pointIndex) => {
+          points.push(`
+            <circle
+              class="series-point"
+              cx="${point.x}"
+              cy="${point.y}"
+              r="6"
+              fill="${item.color}"
+              style="animation-delay:${120 + pointIndex * 70 + seriesIndex * 80}ms"
+            ></circle>
+          `);
+        });
+
+        const lastPoint = pointList[pointList.length - 1];
+        const lastXIndex = item.cumulative.findLastIndex((value) => value != null);
+        const isAtRightEdge = lastXIndex === LEVELS.length - 1;
+        const labelX = isAtRightEdge ? lastPoint.x - 14 : lastPoint.x + 14;
+        const labelAnchor = isAtRightEdge ? "end" : "start";
+        const labelY = lastPoint.y - 10 - (seriesIndex % 3) * 14;
+
+        lineLabels.push(`
+          <text
+            class="series-end-label"
+            x="${labelX}"
+            y="${labelY}"
+            text-anchor="${labelAnchor}"
+            fill="${item.color}"
+          >${item.label}</text>
+        `);
+      });
+
+      const crosshairId = "crosshair";
+      const cutoffY = yScale(CUTOFF_MINUTES);
+      const cutoffMarkup = CUTOFF_MINUTES <= yMax ? `
+        <line
+          class="cutoff-line"
+          x1="${margin.left}"
+          y1="${cutoffY}"
+          x2="${width - margin.right}"
+          y2="${cutoffY}"
+        ></line>
+        <text
+          class="cutoff-label"
+          x="${width - margin.right - 6}"
+          y="${cutoffY - 10}"
+          text-anchor="end"
+        >${CUTOFF_MINUTES} min cutoff</text>
+      ` : "";
+
+      LEVELS.forEach((label, index) => {
+        const x = xPositions[index];
+        overlays.push(`<rect data-level-index="${index}" x="${x - levelStep / 2}" y="${margin.top}" width="${levelStep}" height="${innerHeight}" fill="transparent"></rect>`);
+      });
+      overlays[0] = `<rect data-level-index="0" x="${margin.left}" y="${margin.top}" width="${levelStep / 2}" height="${innerHeight}" fill="transparent"></rect>`;
+      overlays[LEVELS.length - 1] = `<rect data-level-index="${LEVELS.length - 1}" x="${xPositions[LEVELS.length - 1] - levelStep / 2}" y="${margin.top}" width="${levelStep / 2}" height="${innerHeight}" fill="transparent"></rect>`;
+
+      svg.innerHTML = `
+        <g>${grid.join("")}</g>
+        ${cutoffMarkup}
+        <line class="axis-line" x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${height - margin.bottom}" />
+        <line class="axis-line" x1="${margin.left}" y1="${height - margin.bottom}" x2="${width - margin.right}" y2="${height - margin.bottom}" />
+        <text class="axis-text" x="${margin.left}" y="${margin.top - 18}">Time</text>
+        <text class="axis-text" x="${width / 2}" y="${height - 12}" text-anchor="middle">Checkpoint</text>
+        <g>${axisLabels.join("")}</g>
+        <line class="crosshair" id="${crosshairId}" x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${height - margin.bottom}"></line>
+        <g>${paths.join("")}</g>
+        <g>${points.join("")}</g>
+        <g>${lineLabels.join("")}</g>
+        <g id="hover-zones">${overlays.join("")}</g>
+      `;
+
+      requestAnimationFrame(() => {
+        svg.querySelectorAll(".series-line").forEach((path, index) => {
+          const length = path.getTotalLength();
+          path.style.strokeDasharray = `${length}`;
+          path.style.strokeDashoffset = `${length}`;
+          path.style.transition = `stroke-dashoffset 950ms cubic-bezier(.25, .8, .25, 1) ${index * 140}ms`;
+          requestAnimationFrame(() => {
+            path.style.strokeDashoffset = "0";
+          });
+        });
+      });
+
+      const crosshair = document.getElementById(crosshairId);
+      const zones = svg.querySelectorAll("#hover-zones rect");
+
+      function showTooltip(levelIndex) {
+        const x = xPositions[levelIndex];
+        crosshair.setAttribute("x1", String(x));
+        crosshair.setAttribute("x2", String(x));
+        crosshair.style.opacity = "1";
+
+        const rows = series.map((item) => {
+          const minutes = item.cumulative[levelIndex];
+          const split = item.splits[levelIndex];
+          return `
+            <div class="tooltip-row">
+              <span class="tooltip-key">
+                <span class="tooltip-dot" style="background:${item.color}"></span>
+                ${item.label}
+              </span>
+              <span>${minutes == null ? "—" : `${minutesToClock(minutes)} / split ${minutesToClock(split)}`}</span>
+            </div>
+          `;
+        }).join("");
+
+        tooltip.innerHTML = `
+          <div class="tooltip-title">
+            <strong>${LEVELS[levelIndex]}</strong>
+            <span class="tooltip-label">Cumulative / Split</span>
+          </div>
+          ${rows}
+        `;
+        tooltip.classList.add("is-visible");
+        tooltip.setAttribute("aria-hidden", "false");
+      }
+
+      function hideTooltip() {
+        crosshair.style.opacity = "0";
+        tooltip.classList.remove("is-visible");
+        tooltip.setAttribute("aria-hidden", "true");
+      }
+
+      zones.forEach((zone) => {
+        zone.addEventListener("mouseenter", () => showTooltip(Number(zone.dataset.levelIndex)));
+        zone.addEventListener("mousemove", () => showTooltip(Number(zone.dataset.levelIndex)));
+      });
+
+      svg.addEventListener("mouseleave", hideTooltip);
+    }
+
+    function bestImprovement(series) {
+      let best = null;
+
+      for (let index = 1; index < series.length; index += 1) {
+        const current = series[index];
+        const previous = series[index - 1];
+
+        current.splits.forEach((split, splitIndex) => {
+          const previousSplit = previous.splits[splitIndex];
+          if (split == null || previousSplit == null) {
+            return;
+          }
+
+          const delta = previousSplit - split;
+          if (!best || delta > best.delta) {
+            best = {
+              delta,
+              level: LEVELS[splitIndex],
+              from: previous.label,
+              to: current.label,
+            };
+          }
+        });
+      }
+
+      return best;
+    }
+
+    function renderInsights(series) {
+      const latest = series[series.length - 1];
+      const fastestOpener = [...series].sort((a, b) => (a.splits[0] ?? Infinity) - (b.splits[0] ?? Infinity))[0];
+      const bestDelta = bestImprovement(series);
+      const firstFull = series.find((item) => item.cumulative[3] != null);
+
+      const blocks = [
+        {
+          label: "Best split gain",
+          value: bestDelta && bestDelta.delta > 0 ? `-${bestDelta.delta}m` : "Flat",
+          copy: bestDelta && bestDelta.delta > 0
+            ? `${bestDelta.level} improved most, moving from ${bestDelta.from} to ${bestDelta.to}.`
+            : "No positive split delta showed up across the logged runs.",
+        },
+        {
+          label: "Fastest opener",
+          value: fastestOpener ? minutesToClock(fastestOpener.splits[0]) : "—",
+          copy: fastestOpener ? `${fastestOpener.label} matched the sharpest Level 1 start.` : "No Level 1 data loaded.",
+        },
+        {
+          label: "First full finish",
+          value: firstFull ? minutesToClock(firstFull.finalMinutes) : "—",
+          copy: firstFull
+            ? `${firstFull.label} is the first run with all four levels complete. Latest run: ${minutesToClock(latest.finalMinutes)}.`
+            : "No Level 4 completion is present in the CSV yet.",
+        },
+      ];
+
+      document.getElementById("insights").innerHTML = blocks.map((block) => `
+        <article class="insight-block">
+          <div class="mini-label">${block.label}</div>
+          <div class="insight-value">${block.value}</div>
+          <p class="insight-copy">${block.copy}</p>
+        </article>
+      `).join("");
+    }
+
+    function renderTable(series) {
+      const root = document.getElementById("table-root");
+      const rows = series.map((item) => `
+        <tr>
+          <td class="table-cell">
+            <div class="problem-label">${item.label}</div>
+            <div class="table-cell is-dim">Final logged time ${minutesToClock(item.finalMinutes)}</div>
+          </td>
+          <td class="table-cell">
+            <div class="split-track">
+              ${LEVELS.map((label, index) => `
+                <div class="split-cell">
+                  <div class="table-head">${label}</div>
+                  <strong>${minutesToClock(item.cumulative[index])}</strong>
+                  <span>Split ${minutesToClock(item.splits[index])}</span>
+                </div>
+              `).join("")}
+            </div>
+          </td>
+        </tr>
+      `).join("");
+
+      root.innerHTML = `
+        <table class="timing-table">
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function showError(message) {
+      const targets = ["hero-stats", "legend", "insights", "table-root"];
+      targets.forEach((id) => {
+        document.getElementById(id).innerHTML = `<div class="empty">${message}</div>`;
+      });
+      document.getElementById("chart").innerHTML = "";
+    }
+
+    function setupReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.18 });
+
+      document.querySelectorAll(".reveal").forEach((element) => observer.observe(element));
+    }
+
+    async function init() {
+      setupReveal();
+
+      try {
+        const response = await fetch("./timing.csv", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const csvText = await response.text();
+        const rows = parseCsv(csvText);
+        const series = buildData(rows);
+
+        renderHeroStats(series);
+        renderLegend(series);
+        renderChart(series);
+        renderInsights(series);
+        renderTable(series);
+      } catch (error) {
+        console.error(error);
+        showError("Could not load timing.csv. Serve this folder over a local HTTP server so the page can fetch the CSV.");
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

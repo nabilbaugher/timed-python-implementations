@@ -1,0 +1,8 @@
+problem_num,time_1,time_2,time_3,time_4,overall_difficulty,level_1_desc,level_2_desc,level_3_desc,level_4_desc
+1,00:27,01:18,01:45,,hard,wallet CRUD and balance updates,atomic transfers and transaction history,scheduled transfers and deferred execution,thread-safe money movement and scheduling
+2,00:35,01:11,01:32,,medium-hard,FIFO job queue basics,priority claiming and status listing,lease expiry and requeue logic,thread-safe queue operations
+3,00:27,01:08,01:29,01:40,medium-hard,inventory reservations and stock tracking,restocking and filtered reservation queries,expiring holds with injected time,thread-safe reservation lifecycle
+4,00:19,00:56,01:18,01:21,medium,API key creation and authorization,key rotation and filtered key listing,TTL expiry with explicit time,thread-safe key lifecycle
+5,00:21,00:43,01:44,,hard,coupon redemption and use tracking,coupon deactivation and redemption filters,availability windows and time-gated redemption,thread-safe coupon and redemption state
+6,00:33,01:05,01:35,,hard,hierarchical permission inheritance,subtree moves and grant filtering,time-windowed grants and accessible resource listing,thread-safe resource tree and grants
+7,00:22,00:53,01:18,01:20,medium,multi-queue job lifecycle basics,priority dequeueing and job filtering,scheduled job availability and ready-job listing,thread-safe queue processing and job state
